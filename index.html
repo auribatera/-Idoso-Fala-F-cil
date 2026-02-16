@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunicador Fácil</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f2f6ff;margin:0;padding:10px;text-align:center}
+h1{color:#1a3a8f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:15px}
+.btn{background:white;border-radius:18px;padding:18px;font-size:18px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.15);transition:.2s}
+.btn:hover{transform:scale(1.05)}
+.btn.active{background:#1a3a8f;color:white}
+.icon{font-size:38px;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<h1>Toque no que você precisa</h1>
+<div class="grid" id="buttons"></div>
+<script>
+const frases=[
+{txt:"Quero fazer xixi",icon:"🚻"},
+{txt:"Quero fazer cocô",icon:"🚽"},
+{txt:"Quero me levantar",icon:"🧍"},
+{txt:"Quero ir para o sofá",icon:"🛋️"},
+{txt:"Quero mudar de lado da cama",icon:"🛏️"},
+{txt:"Quero ir para cadeira de rodas",icon:"♿"},
+{txt:"Quero comer estou com fome",icon:"🍽️"},
+{txt:"Vem aqui",icon:"👋"},
+{txt:"Quero ir lá pra fora",icon:"🌳"},
+{txt:"Quero assistir tv",icon:"📺"}
+];
+const grid=document.getElementById('buttons');
+let voces=[];
+speechSynthesis.onvoiceschanged=()=>{voces=speechSynthesis.getVoices();};
+function falar(texto){
+const msg=new SpeechSynthesisUtterance(texto);
+msg.lang='pt-BR';
+let vozMasculina=voces.find(v=>v.lang.includes('pt')&&v.name.toLowerCase().includes('male'));
+if(!vozMasculina){vozMasculina=voces.find(v=>v.lang.includes('pt'));}
+if(vozMasculina)msg.voice=vozMasculina;
+msg.rate=0.9;
+msg.pitch=0.9;
+speechSynthesis.cancel();
+speechSynthesis.speak(msg);
+}
+frases.forEach(f=>{
+const b=document.createElement('div');
+b.className='btn';
+b.innerHTML=`<span class='icon'>${f.icon}</span>${f.txt}`;
+b.onclick=()=>{
+document.querySelectorAll('.btn').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+falar(f.txt);
+};
+grid.appendChild(b);
+});
+</script>
+</body>
+</html>
